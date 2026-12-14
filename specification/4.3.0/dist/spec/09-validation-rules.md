@@ -7,7 +7,7 @@ spec_file: "09-validation-rules.md"
 order: 9
 section: "specification"
 normative: true
-generated_at: "2026-07-16T12:43:22.312Z"
+generated_at: "2026-12-14T18:06:18.692Z"
 generated_from: "specification/4.3.0/draft/spec/09-validation-rules.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: specification/4.3.0/draft/spec/09-validation-rules.md."
@@ -53,7 +53,7 @@ The families above are **schema-check** rules — emitted when `flowmcp schema-c
 | Config / single-source | `CFG` | reading/validating `~/.flowmcp/config.json` and `schemaFolders[]` |
 | Schema load / resolve | `SCH` | loading a schema module or resolving its on-disk path |
 | Tool call / dispatch | `CAL`, `CLI` | `call`/argument parsing, tool matching, generic CLI failures |
-| Libraries | `LIB` | resolving `requiredLibraries` from the CLI base |
+| Libraries | `LIB` | resolving `requiredLibraries` from the allowed-libraries folder ([Security → Libraries](/specification/security/#libraries)) |
 | SQLite / resource add-ons | `SQL` | sqlite-gtfs pipeline, resource create/migrate |
 | Cache / seal | `CCH` | read/write of the response and seal caches (a missing cache is a normal empty state, not surfaced) |
 | Grading | `GRD` | grading module load, gradings dirs |

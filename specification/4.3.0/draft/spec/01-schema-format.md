@@ -409,7 +409,7 @@ Server parameters (`requiredServerParams`) are handled by the runtime during URL
 
 2. **Schema files MUST NOT contain import statements.** No `import`, no `require`, no dynamic `import()`. All dependencies are injected through the factory function. The security scanner rejects any schema containing import statements. See `05-security.md`.
 
-3. **Handlers MUST NOT access restricted globals.** The following are forbidden: `fetch`, `fs`, `process`, `eval`, `Function`, `setTimeout`, `setInterval`, `XMLHttpRequest`, `WebSocket`. See `05-security.md` for the complete list.
+3. **Handlers MUST NOT access restricted globals.** The following are forbidden: `fetch`, `fs`, `process`, `eval`, `Function`, `XMLHttpRequest`, `WebSocket`. Timers (`setTimeout`, `setInterval`) are allowed for rate limits. See `05-security.md` for the complete list.
 
 4. **`sharedLists` provides resolved list data.** If a schema references shared lists in `main.sharedLists`, the resolved data is available inside the factory closure via `sharedLists['listName']` or `sharedLists.listName`. The data is deep-frozen — mutations throw.
 
@@ -668,7 +668,7 @@ export const handlers = ( { sharedLists } ) => ({
 8. **A `postRequest` handler** on `getSourceCode` that flattens the nested API response into a cleaner object.
 9. **No handler** on `getContractAbi` — the raw API response is returned directly.
 10. **An output schema** on `getContractAbi` declaring the expected response shape.
-11. **Zero import statements** — the schema file has no imports. Dependencies (`sharedLists`) are injected through the factory function.
+11. **Zero import statements** — the schema file has no imports. Dependencies (`sharedLists`, `libraries`) are injected through the factory function.
 
 
 <!-- IMPLEMENTED-BY — rendered backlink lives in the dist (generated/bridge/<family>/<stem>.backlink.md); source stays authored-only (F2 Dist-Split) -->

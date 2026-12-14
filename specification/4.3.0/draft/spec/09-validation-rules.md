@@ -45,7 +45,7 @@ The families above are **schema-check** rules — emitted when `flowmcp schema-c
 | Config / single-source | `CFG` | reading/validating `~/.flowmcp/config.json` and `schemaFolders[]` |
 | Schema load / resolve | `SCH` | loading a schema module or resolving its on-disk path |
 | Tool call / dispatch | `CAL`, `CLI` | `call`/argument parsing, tool matching, generic CLI failures |
-| Libraries | `LIB` | resolving `requiredLibraries` from the CLI base |
+| Libraries | `LIB` | resolving `requiredLibraries` from the allowed-libraries folder ([Security → Libraries](./05-security.md#libraries)) |
 | SQLite / resource add-ons | `SQL` | sqlite-gtfs pipeline, resource create/migrate |
 | Cache / seal | `CCH` | read/write of the response and seal caches (a missing cache is a normal empty state, not surfaced) |
 | Grading | `GRD` | grading module load, gradings dirs |

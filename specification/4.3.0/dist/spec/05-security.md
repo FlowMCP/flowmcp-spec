@@ -7,14 +7,14 @@ spec_file: "05-security.md"
 order: 5
 section: "specification"
 normative: true
-generated_at: "2026-07-16T12:43:22.312Z"
+generated_at: "2026-12-14T18:06:18.692Z"
 generated_from: "specification/4.3.0/draft/spec/05-security.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: specification/4.3.0/draft/spec/05-security.md."
 ---
 
 
-FlowMCP enforces a layered security model that prevents schema files from accessing the network, filesystem, or process environment. All potentially dangerous operations are restricted to the trusted core runtime. Dependencies are injected through a factory function pattern, and external libraries are gated by an allowlist.
+FlowMCP enforces a layered security model that prevents schema files from accessing the network, filesystem, or process environment. All potentially dangerous operations are restricted to the trusted core runtime. Dependencies are injected through a factory function pattern: packages come only from the operator's allowed-libraries folder, and Node built-in modules only from a fixed list owned by core.
 
 ---
 
@@ -48,7 +48,7 @@ flowchart LR
 ```
 
 **Trusted Zone (flowmcp-core):**
-- Reads schema file as raw string and runs static security scan
+- Reads every file it is about to import — schema, skill, prompt, selection, shared list — as a raw string and runs the static security scan before `import()`
 - Loads and validates the `main` export (JSON-serializable, required fields, constraints)
 - Resolves shared list references and deep-freezes the data
 - Loads libraries from the allowlist and injects them into the factory function
@@ -67,131 +67,118 @@ flowchart LR
 
 ## Static Security Scan
 
-Before a schema is loaded, the **raw file content** (as a string) is scanned for forbidden patterns. This happens before `import()` to prevent code execution.
+Before a file is loaded, its **raw content** (as a string) is scanned for forbidden patterns. This happens before `import()`, because `import()` executes the file.
 
-Since all dependencies are injected through the factory function, schema files SHOULD have **zero import statements**. This makes the scan simpler and more restrictive than in previous versions.
+Since all dependencies are injected through the factory function, schema files MUST have **zero import statements**. A schema that needs a package or a Node built-in declares it in `main.requiredLibraries` and receives it through the factory (see [Libraries](#libraries)).
 
 ### Forbidden Patterns (Entire File)
 
-| Pattern | Reason |
-|---------|--------|
-| `import ` | No imports — all dependencies are injected |
-| `require(` | No CommonJS imports |
-| `eval(` | Code injection |
-| `Function(` | Code injection |
-| `new Function` | Code injection |
-| `fs.` | Filesystem access |
-| `node:fs` | Filesystem access |
-| `fs/promises` | Filesystem access |
-| `process.` | Process access |
-| `child_process` | Shell execution |
-| `globalThis.` | Global scope access |
-| `global.` | Global scope access |
-| `__dirname` | Path leaking |
-| `__filename` | Path leaking |
-| `setTimeout` | Async side effects |
-| `setInterval` | Async side effects |
+| Pattern | Code | Reason |
+|---------|------|--------|
+| `import` keyword — static `import … from`, dynamic `import()`, `import.meta` | SEC001 | No imports — all dependencies are injected |
+| `require(` | SEC002 | No CommonJS imports |
+| `eval(` | SEC003 | Code injection |
+| `Function(` | SEC004 | Code injection |
+| `new Function` | SEC005 | Code injection |
+| `process.`, `process[` | SEC006 | Process access |
+| `child_process` | SEC007 | Shell execution |
+| `fs.` | SEC008 | Filesystem access |
+| `node:fs` | SEC009 | Filesystem access |
+| `fs/promises` | SEC010 | Filesystem access |
+| `globalThis.`, `globalThis[` | SEC011 | Global scope access |
+| `global.`, `global[` | SEC012 | Global scope access |
+| `__dirname` | SEC013 | Path leaking |
+| `__filename` | SEC014 | Path leaking |
+
+A member named `import` after a dot is a method call, not the import keyword, and is allowed: `settingsManager.import()`, `sharedListsManager?.import()`, also across a line break. Timers (`setTimeout`, `setInterval`) are allowed; they are timing primitives used for rate limits, not an escape vector.
 
 ### Scan Implementation
 
-The scan runs in four sequential steps before the schema file is dynamically imported:
+The scan runs in four sequential steps before the file is dynamically imported:
 
 ```
 1. Read file as raw string (before import)
-2. Scan entire file for all forbidden patterns
-3. If any pattern matches -> reject file with error message(s)
-4. If clean -> proceed with dynamic import()
+2. Blank the content of comments and string literals, keep line breaks
+3. Scan the remaining code for all forbidden patterns
+4. Any match -> reject the file with all messages; clean -> proceed with import()
 ```
+
+Step 2 keeps URLs and descriptions from producing false positives (`gbfs.example.com` is not `fs.`, a description mentioning "import" is not an import). The **expressions** inside a template literal — the part in `${ … }` — are code and are scanned like code, including nested templates. Only the literal text of the template is blanked. Otherwise `` `${ await import( 'node:child_process' ) }` `` would run at import time without the scan seeing it.
 
 Because schema files have zero import statements and all dependencies are injected, there is no need to distinguish between "main block region" and "handler block region". The entire file is scanned uniformly against the same forbidden pattern list.
 
 ---
 
-## Where the Scan Runs — Trusted vs. Private Load Paths
+## Where the Scan Runs — Every Load Path
 
-The static scan is the gate for **uncurated** schemas. FlowMCP loads schemas through two paths with different trust properties, and the scan protects exactly the one that is not curated:
+The scan runs on **every** path that imports a file, without exception and without a switch to turn it off:
 
-| Load path | How a schema enters the runtime | Static scan | Discoverable |
-|-----------|---------------------------------|-------------|--------------|
-| **Trusted path** | Registered in `schemaFolders[]` and merged into the catalog | **Skipped** | Yes — `search` / `list` / `serve` |
-| **Private ad-hoc path** | Loaded by exact file path for a single call | **Active** — runs before `import()` | No — never registered, never merged |
+| File | Loaded by | Scan |
+|------|-----------|------|
+| Schema | schema loader (catalog, `private call`, grading, server) | schema scan |
+| Skill, prompt, selection | their loaders, when a schema brings them along | schema scan |
+| Shared list | shared list resolver | stricter list scan (SEC200–SEC204) |
 
-**Trusted path.** Schemas placed in a configured `schemaFolders[]` source are reviewed once, at registration time, by the operator who adds the folder. Loading them does not re-run the static scan. This is a deliberate design choice: a universal scan on every load would reject the small number of curated add-on schemas that legitimately import Node built-ins (for example a geo add-on that opens a TLS connection or reads a bundled SQLite file), and most substring matches on real schema files are false positives. The trust for these schemas comes from the registration step, not from the scanner.
+A file with a forbidden pattern is rejected and **never imported**, so none of its code runs. There is no trusted path that skips the scan: a schema registered in `schemaFolders[]` is code, `import()` executes it, and a folder can change after it was registered.
 
-**Private ad-hoc path.** A private schema is invoked by its path — `private call <schema-path> <tool> '{json}'` — and is **never** written into `schemaFolders[]` nor merged into the shared catalog. Two consequences follow:
-
-1. **Structural invisibility.** Because the schema never enters the registration/merge machinery, it cannot appear in `search`, `list`, or an MCP `serve` session. This is invisibility by construction, not a visibility filter.
-2. **Scan on load.** Because the schema was never curated, the private path runs the **security scan before any `import()`**. A file that matches a forbidden pattern is rejected and never executed; only a clean file is dynamically imported and run.
-
-This is the "scan on the private path" rule: the scan defends the uncurated ad-hoc load, while trusted, already-reviewed schemas keep loading scan-free.
-
-### Known gap
-
-The zero-import target ([`00-overview.md`](/specification/overview/), Principle 3) is a `SHOULD`, and a small number of registered add-on schemas still carry top-level imports of Node built-ins. They load scan-free over the trusted path, so those imports are not blocked today. Closing the gap fully would require every registered schema to reach zero-import conformance. A private ad-hoc call of the **same** file is still rejected by the scan — the private path holds the line regardless of the trusted-path state. A universal scan across all load paths remains a possible future step, contingent on that conformance and on further scanner hardening.
+The private ad-hoc path (`private call <schema-path> <tool> '{json}'`) differs from the catalog only in visibility. The schema is never written into `schemaFolders[]` nor merged into the shared catalog, so it cannot appear in `search`, `list`, or an MCP `serve` session. This is invisibility by construction, not a visibility filter. The scan is the same on both paths.
 
 ---
 
-## Library Allowlist
+## Libraries
 
-The runtime maintains an allowlist of approved npm packages. Only packages on this list can be declared in `main.requiredLibraries` and injected into the `handlers()` factory function.
+A schema never loads a module itself. It declares what it needs in `main.requiredLibraries`; the runtime loads it under control and injects it into the `handlers()` factory function. Two kinds of entries exist, and each has exactly one owner:
 
-### Default Allowlist
+| Kind | Examples | Who decides | Where it comes from |
+|------|----------|-------------|---------------------|
+| Package | `ethers`, `canvas`, `better-sqlite3` | the operator, by installing it | the operator's **allowed-libraries folder** only |
+| Node built-in | `zlib`, `crypto` | **core**, by a fixed name list | the Node runtime |
 
-The following packages are built into `flowmcp-core` as approved:
+### Packages — the allowed-libraries folder
+
+A package is approved when the operator has installed it into the allowed-libraries folder (`~/.flowmcp/allowed-libraries` by default). The host — for example the CLI — passes that folder to core as the resolution base; core reads no configuration of its own. A package resolves **only** from the bases the host passes:
+
+- Core never falls back to its own dependencies, to the host's dependencies, or to the working directory. A package that is installed elsewhere does not count.
+- When packages are required and no base is passed, loading fails with **LIB-003**.
+- When no base resolves a package, loading fails with **LIB-001**, and the message names the exact install command for the allowed-libraries folder.
+
+### Node built-ins — the core list
+
+A Node built-in is present in every Node process, so "installed" cannot gate it. Core decides by name, on every load path, and the name list cannot be widened by a host or a schema:
 
 ```javascript
-const DEFAULT_ALLOWLIST = [
-    'ethers',
-    'moment',
-    'indicatorts',
-    '@erc725/erc725.js',
-    'ccxt',
-    'axios'
+const ALLOWED_BUILTINS = [
+    'buffer', 'crypto', 'path', 'querystring',
+    'stream', 'url', 'util', 'zlib'
 ]
 ```
 
-### User-Extended Allowlist
-
-Users can extend the allowlist in their `.flowmcp/config.json`:
-
-```json
-{
-    "security": {
-        "allowedLibraries": [ "custom-lib", "another-lib" ]
-    }
-}
-```
-
-The effective allowlist is the union of the default allowlist and the user-extended allowlist.
+`zlib` and `node:zlib` name the same module. Every other built-in — among them `fs`, `child_process`, `net`, `vm`, `worker_threads`, `https`, `tls` — is rejected with **SEC020**, even when a host allowlist names it. An allowed built-in needs no resolution base.
 
 ### Library Loading Sequence
 
-The runtime loads libraries through a strict sequence:
-
 ```mermaid
 flowchart TD
-    A[Read main.requiredLibraries] --> B{Each library on allowlist?}
-    B -->|Yes| C["Load via dynamic import()"]
-    B -->|No| D[Reject schema — SEC020]
-    C --> E[Package into libraries object]
-    E --> F["Inject into handlers( { sharedLists, libraries } )"]
+    A[Read main.requiredLibraries] --> B{Node built-in?}
+    B -->|Yes| C{On core list?}
+    C -->|No| D[Reject — SEC020]
+    C -->|Yes| E[Load from Node runtime]
+    B -->|No| F{Base passed?}
+    F -->|No| G[Reject — LIB-003]
+    F -->|Yes| H{Resolves from a base?}
+    H -->|No| I[Reject — LIB-001]
+    H -->|Yes| J[Load from that base]
+    E --> K["Inject into handlers( { sharedLists, libraries } )"]
+    J --> K
 ```
 
-**Step-by-step:**
+A host may pass an explicit name allowlist to narrow this further (SEC020 for a name not on it). It can never widen it: a built-in that core rejects stays rejected.
 
-1. **Read `main.requiredLibraries`** — extract the list of declared packages.
-2. **Check each against the allowlist** — every entry MUST appear in the default or user-extended allowlist.
-3. **Reject unapproved libraries** — if any library is not on the allowlist, the schema is rejected with error code SEC020.
-4. **Load approved libraries** — each approved library is loaded via dynamic `import()`.
-5. **Package into `libraries` object** — loaded modules are keyed by package name.
-6. **Inject into factory function** — the `libraries` object is passed to `handlers( { sharedLists, libraries } )`.
+### Why this split
 
-### Why an Allowlist
-
-- **Prevents arbitrary code execution.** Without an allowlist, a schema could declare any npm package and execute arbitrary code through it.
-- **Auditable.** The list of approved packages is explicit and reviewable.
-- **Extensible.** Users can add packages they trust to their local configuration.
-- **Fail-closed.** Unknown packages are rejected by default.
+- **No arbitrary code execution.** A schema cannot declare a module that hands it the filesystem, a shell, or its own network stack.
+- **One owner per decision.** Packages are the operator's choice and visible as installed folders; built-ins are core's choice and visible as one list.
+- **Fail-closed.** Anything not explicitly admitted is rejected with a code before a handler runs.
 
 ---
 
@@ -206,7 +193,7 @@ Shared list files have an **even stricter** scan. They must only export a plain 
 | Arrays and objects | Any of the schema forbidden patterns |
 | Comments (`//`, `/* */`) | Template literals with expressions |
 
-Shared lists are pure data. They contain no logic, no transformations, and no computed values. The static scan enforces this by rejecting any file that contains function syntax or arrow expressions.
+Shared lists are pure data. They contain no logic, no transformations, and no computed values. The shared list resolver runs the stricter list scan on every list file before `import()`: function definitions (SEC200), arrows (SEC201), `async`/`await` (SEC202) and template expressions (SEC203) are rejected, and any schema pattern is reported as SEC204 with the schema code in the message. Plain template text without an expression is data and allowed. Words inside strings and comments do not count.
 
 ---
 
@@ -290,8 +277,11 @@ This ensures that even a compromised handler (one that somehow bypasses the stat
 
 | Threat | Mitigation |
 |--------|------------|
-| Schema imports a module | Static scan blocks `import`/`require` — schema files have zero imports |
-| Schema requests unapproved library | Blocked by allowlist — SEC020 error, schema rejected |
+| Schema imports a module | Static scan blocks `import`/`require` on every load path — schema files have zero imports |
+| Schema requests a package that is not installed in allowed-libraries | Not resolvable — LIB-001, schema rejected |
+| Schema requests a dangerous Node built-in (`fs`, `child_process`, `https` …) | Core built-in list — SEC020 on every load path |
+| Library resolves from the host's or core's own dependencies | Packages resolve only from the passed bases; no base — LIB-003 |
+| Skill, prompt, selection or list file carries code | Scanned before `import()` like a schema; lists get the stricter list scan |
 | Schema reads filesystem | Static scan blocks `fs`, `node:fs`, `fs/promises` |
 | Schema executes shell commands | Static scan blocks `child_process` |
 | Schema accesses environment | Static scan blocks `process.` |
@@ -302,10 +292,9 @@ This ensures that even a compromised handler (one that somehow bypasses the stat
 | Shared list contains executable code | Stricter scan blocks all functions, arrows, async/await |
 | Schema leaks API keys | Keys injected by runtime into URL/headers, never passed to factory or handlers |
 | Schema uses eval or Function constructor | Static scan blocks `eval(`, `Function(`, `new Function` |
-| Schema creates async side effects | Static scan blocks `setTimeout`/`setInterval` |
 | Schema accesses file paths | Static scan blocks `__dirname`/`__filename` |
-| Schema declares library not on allowlist | Runtime rejects schema before loading handlers |
-| Schema disguises import as string manipulation | Static scan operates on raw file string — any occurrence of `import ` is caught regardless of context |
+| Schema hides code in a template expression | `${ … }` is scanned as code, also when nested |
+| Schema hides code in a string or comment | Not executable there; the scan blanks strings and comments so their words cause no false positives |
 
 ---
 
@@ -314,8 +303,9 @@ This ensures that even a compromised handler (one that somehow bypasses the stat
 When a scan fails, the error message follows the standard format:
 
 ```
-SEC001 etherscan/SmartContractExplorer.mjs: Forbidden pattern "import " found at line 3
-SEC002 etherscan/SmartContractExplorer.mjs: Forbidden pattern "process." found at line 47
+SEC001 etherscan/SmartContractExplorer.mjs: Forbidden pattern "import" found at line 3
+SEC006 etherscan/SmartContractExplorer.mjs: Forbidden pattern "process access" found at line 47
+SEC201 _lists/evm-chains.mjs: Arrow function found in shared list at line 12
 ```
 
 All violations in a single file are reported together (the scan does not stop at the first match). This allows schema authors to fix all issues in one pass.
@@ -334,23 +324,31 @@ All violations in a single file are reported together (the scan does not stop at
 
 | Code | Description |
 |------|-------------|
-| SEC001 | Forbidden `import` statement found |
+| SEC001 | Forbidden `import` keyword found (static, `import()`, `import.meta`); `.import` after a dot is allowed |
 | SEC002 | Forbidden `require()` call found |
 | SEC003 | Forbidden `eval()` call found |
 | SEC004 | Forbidden `Function()` constructor found |
 | SEC005 | Forbidden `new Function` found |
-| SEC006 | Forbidden `process.` access found |
+| SEC006 | Forbidden `process.` or `process[` access found |
 | SEC007 | Forbidden `child_process` access found |
 | SEC008 | Forbidden `fs.` access found |
 | SEC009 | Forbidden `node:fs` import found |
 | SEC010 | Forbidden `fs/promises` import found |
-| SEC011 | Forbidden `globalThis.` access found |
-| SEC012 | Forbidden `global.` access found |
+| SEC011 | Forbidden `globalThis.` or `globalThis[` access found |
+| SEC012 | Forbidden `global.` or `global[` access found |
 | SEC013 | Forbidden `__dirname` path variable found |
 | SEC014 | Forbidden `__filename` path variable found |
-| SEC015 | Forbidden `setTimeout` timer found |
-| SEC016 | Forbidden `setInterval` timer found |
-| SEC020 | Unapproved library in `requiredLibraries` — not on allowlist |
+| SEC015 | Retired — timers are allowed |
+| SEC016 | Retired — timers are allowed |
+| SEC020 | Library not admitted in `requiredLibraries` — a Node built-in outside the core list (every path), or a name not on an explicit host allowlist |
+
+**LIB — Library Resolution**
+
+| Code | Description |
+|------|-------------|
+| LIB-001 | Package not resolvable from any passed base; the message names the install command for the allowed-libraries folder |
+| LIB-002 | One base could not resolve the package (reported per base, informational) |
+| LIB-003 | Packages are required but no resolution base was passed; core does not fall back to the working directory |
 
 > `SEC017`–`SEC019` are pipeline-level checks defined in [09-validation-rules.md](/specification/validation-rules/).
 
@@ -372,7 +370,7 @@ All violations in a single file are reported together (the scan does not stop at
 | SEC201 | Arrow function found in shared list |
 | SEC202 | Async/await keyword found in shared list |
 | SEC203 | Template literal with expression found in shared list |
-| SEC204 | Forbidden pattern (same as SEC001-SEC016) found in shared list |
+| SEC204 | Forbidden schema pattern (SEC001-SEC014) found in shared list; the message names the schema code |
 
 
 <!-- IMPLEMENTED-BY — rendered backlink lives in the dist (generated/bridge/<family>/<stem>.backlink.md); source stays authored-only (F2 Dist-Split) -->

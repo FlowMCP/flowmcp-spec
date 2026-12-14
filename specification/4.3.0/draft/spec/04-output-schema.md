@@ -110,6 +110,16 @@ Every FlowMCP tool response is wrapped in a standard envelope. This envelope is 
 }
 ```
 
+A success response can carry notes and warnings:
+
+```javascript
+{
+    status: true,
+    messages: [ 'COINGECKO-012: price is older than 24 hours' ],
+    data: { /* described by output.schema */ }
+}
+```
+
 ### Error Response
 
 ```javascript
@@ -125,10 +135,16 @@ Every FlowMCP tool response is wrapped in a standard envelope. This envelope is 
 | Field | Type | Description |
 |-------|------|-------------|
 | `status` | `boolean` | `true` on success, `false` on error |
-| `messages` | `array` | Empty on success, error descriptions on failure |
+| `messages` | `array` | Coded messages of the call: the errors (severity `ERROR`) on failure, notes and warnings (`INFO`, `WARNING`) in both states. Empty when there is nothing to report |
 | `data` | `object` or `null` | Response payload on success, `null` on error |
 
 The `output.schema` describes **only the `data` field** when `status: true`. Schema authors do not declare the envelope — it is implicit and standardized across all tools.
+
+### Forwarding Messages
+
+`messages` belong to the response in both states. Whoever passes a tool response on — an MCP server, a CLI, an agent — MUST pass `messages` on as well, on success too. Dropping them on success hides notes and warnings from the caller.
+
+An MCP server builds its tool result with `FlowMCP.formatToolResult( { status, messages, dataAsString } )`: the data as the first text block, the messages as a second text block when there are any, and `isError` set from `status`. A schema never moves its messages into `data` to work around a consumer that drops them.
 
 ---
 

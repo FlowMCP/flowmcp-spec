@@ -7,7 +7,7 @@ spec_file: "13-resources.md"
 order: 13
 section: "specification"
 normative: true
-generated_at: "2026-12-14T18:06:18.692Z"
+generated_at: "2026-12-15T00:42:21.503Z"
 generated_from: "specification/4.3.0/draft/spec/13-resources.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: specification/4.3.0/draft/spec/13-resources.md."
@@ -1087,7 +1087,7 @@ Resource parameters support scalar Zod primitives only:
 | `boolean()` | Boolean value | `'boolean()'` |
 | `enum(A,B,C)` | One of the listed values | `'enum(ethereum,polygon,arbitrum)'` |
 
-The `array()` and `object()` primitives are not supported for resource parameters — SQL parameter binding accepts only scalar values.
+The `array()` primitive (with or without an element type, e.g. `array(number())`) and the `object()` primitive are not supported for resource parameters — SQL parameter binding accepts only scalar values.
 
 ---
 

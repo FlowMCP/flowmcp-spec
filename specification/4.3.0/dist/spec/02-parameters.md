@@ -7,7 +7,7 @@ spec_file: "02-parameters.md"
 order: 2
 section: "specification"
 normative: true
-generated_at: "2026-12-14T18:06:18.692Z"
+generated_at: "2026-12-15T00:42:21.503Z"
 generated_from: "specification/4.3.0/draft/spec/02-parameters.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: specification/4.3.0/draft/spec/02-parameters.md."
@@ -98,7 +98,8 @@ The `z` block defines validation constraints that are enforced before the API re
 | `number()` | Numeric value (integer or float) | `z.number()` | `'number()'` |
 | `boolean()` | True or false | `z.boolean()` | `'boolean()'` |
 | `enum(A,B,C)` | Exactly one of the listed values | `z.enum(['A','B','C'])` | `'enum(mainnet,testnet,devnet)'` |
-| `array()` | Array of values | `z.array()` | `'array()'` |
+| `array()` | List of strings (no element type declared) | `z.array(z.string())` | `'array()'` |
+| `array(<element>)` | List whose elements have the declared type | `z.array(<element>)` | `'array(number())'` |
 | `object()` | Nested object | `z.object()` | `'object()'` |
 
 #### Enum Specifics
@@ -116,14 +117,49 @@ primitive: 'enum(GET, POST)'    // no spaces after commas
 primitive: 'enum()'             // at least one value required
 ```
 
+#### Array Specifics
+
+A list parameter declares the type of its elements inside the parentheses. The element is one of `string()`, `number()`, `boolean()`, `object()`, `enum(A,B,C)` or another `array(<element>)`:
+
+| Declaration | Accepts | Example value |
+|-------------|---------|---------------|
+| `array(string())` | Text elements | `[ 'example.org', 'example.net' ]` |
+| `array(number())` | Numeric elements (integer or float) | `[ 13.088, 52.338, 13.761, 52.675 ]` |
+| `array(boolean())` | `true` / `false` elements | `[ true, false ]` |
+| `array(object())` | Object elements; every key of an element is kept | `[ { lat: 52.53, lon: 13.41 } ]` |
+| `array(enum(A,B))` | Elements from the listed values | `[ 'distance', 'duration' ]` |
+| `array(array(number()))` | Lists of numbers, e.g. coordinate pairs | `[ [ 13.38, 52.51 ], [ 11.57, 48.13 ] ]` |
+
+Rules:
+
+1. **Nesting** — Lists nest at most two levels deep. `array(array(number()))` is valid; a third level is invalid.
+2. **No element type** — A bare `array()` is a list of strings. Declare an element type for any other values.
+3. **Element count** — `min()`, `max()` and `length()` count the elements of the list.
+4. **Default** — The default of a typed list is a JSON list that matches the element type: `default([600])`, `default(["distance"])`.
+5. **Fail loud** — An unknown element type, an empty enum value, a third nesting level, or a default that is not a JSON list or does not match the element type is rejected when the schema is loaded.
+
+```javascript
+// Valid
+primitive: 'array(number())',                 options: [ 'length(4)' ]
+primitive: 'array(enum(distance,duration))',  options: [ 'optional()', 'default(["distance"])' ]
+primitive: 'array(array(number()))',          options: [ 'min(2)' ]
+
+// Invalid
+primitive: 'array(integer())'                 // unknown element type
+primitive: 'array(array(array(number())))'    // more than two levels
+primitive: 'array(number())',                 options: [ 'default(600)' ]   // default is not a JSON list
+```
+
+Resource parameters do not accept lists in either form (see [Resource Parameters](#resource-parameters)).
+
 ### Validation Options
 
 Options are applied in array order after the primitive type check.
 
 | Option | Description | Applies To | Example |
 |--------|-------------|------------|---------|
-| `min(n)` | Minimum value (number) or minimum length (string) | `number`, `string` | `'min(1)'`, `'min(0)'` |
-| `max(n)` | Maximum value (number) or maximum length (string) | `number`, `string` | `'max(100)'`, `'max(256)'` |
+| `min(n)` | Minimum value (number), minimum length (string) or minimum element count (array) | `number`, `string`, `array` | `'min(1)'`, `'min(0)'` |
+| `max(n)` | Maximum value (number), maximum length (string) or maximum element count (array) | `number`, `string`, `array` | `'max(100)'`, `'max(256)'` |
 | `length(n)` | Exact length (string) or exact item count (array) | `string`, `array` | `'length(42)'` |
 | `optional()` | Parameter is not required. Omitted parameters are excluded from the request. | all | `'optional()'` |
 | `default(value)` | Default value used when the parameter is omitted. Implies `optional()`. | all | `'default(100)'`, `'default(desc)'` |
@@ -132,7 +168,7 @@ Options are applied in array order after the primitive type check.
 
 1. **`optional()` and `default()`** — A parameter with `default(value)` is implicitly optional. Specifying both `optional()` and `default()` is allowed but redundant.
 
-2. **`min()` and `max()` semantics** — For `number()`, these constrain the numeric value. For `string()`, these constrain the string length. For other types, they are ignored.
+2. **`min()` and `max()` semantics** — For `number()`, these constrain the numeric value. For `string()`, these constrain the string length. For `array()` and `array(<element>)`, these constrain the number of elements. For other types, they are ignored.
 
 3. **`length()` semantics** — For `string()`, this is character count. For `array()`, this is item count. For other types, it is ignored.
 
@@ -586,7 +622,7 @@ Resource parameters use the same `position` + `z` system as tool parameters, wit
 |-------|------|----------|-------------|
 | `position.key` | `string` | Yes | Parameter name exposed to the AI client. |
 | `position.value` | `string` | Yes | Must be `'{{USER_PARAM}}'` for user-provided values, or a fixed string. |
-| `z.primitive` | `string` | Yes | Zod-based type declaration. Same primitives as tool parameters, except `array()` and `object()` are not supported. |
+| `z.primitive` | `string` | Yes | Zod-based type declaration. Same primitives as tool parameters, except `array()`, `array(<element>)` and `object()` are not supported. |
 | `z.options` | `string[]` | Yes | Validation constraints. Same options as tool parameters. |
 
 ### Key Differences from Tool Parameters
@@ -595,7 +631,7 @@ Resource parameters use the same `position` + `z` system as tool parameters, wit
 |--------|----------------|---------------------|
 | `location` field | Required (`query`, `body`, `insert`) | Forbidden — no HTTP request |
 | `{{SERVER_PARAM:...}}` | Supported | Not supported — no API keys needed |
-| `array()` / `object()` | Supported | Not supported — SQL accepts scalars only |
+| `array()`, `array(<element>)`, `object()` | Supported | Not supported — SQL accepts scalars only |
 | Binding order | Determined by `location` | Determined by array index (first param = first `?`) |
 
 The number of parameters MUST match the number of `?` placeholders in the SQL statement. A mismatch is a validation error. See `13-resources.md` for the complete resource specification.

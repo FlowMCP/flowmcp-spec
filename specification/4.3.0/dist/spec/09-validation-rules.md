@@ -7,7 +7,7 @@ spec_file: "09-validation-rules.md"
 order: 9
 section: "specification"
 normative: true
-generated_at: "2026-12-14T18:06:18.692Z"
+generated_at: "2026-12-15T00:42:21.503Z"
 generated_from: "specification/4.3.0/draft/spec/09-validation-rules.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: specification/4.3.0/draft/spec/09-validation-rules.md."

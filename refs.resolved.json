@@ -1,12 +1,12 @@
 {
     "schemaVersion": "refs/1.0.0",
     "generated": {
-        "at": "2026-12-14T18:06:18.322Z",
-        "fromCommit": "9852eb0",
+        "at": "2026-12-15T00:42:20.850Z",
+        "fromCommit": "914f7c9",
         "generator": "scripts/generate-refs.mjs",
         "version": "4.3.0",
-        "sha": "9852eb0",
-        "generated_at": "2026-12-14T18:06:18.322Z"
+        "sha": "914f7c9",
+        "generated_at": "2026-12-15T00:42:20.850Z"
     },
     "spec": {
         "currentVersion": "4.3.0",

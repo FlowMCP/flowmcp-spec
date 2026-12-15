@@ -1079,7 +1079,7 @@ Resource parameters support scalar Zod primitives only:
 | `boolean()` | Boolean value | `'boolean()'` |
 | `enum(A,B,C)` | One of the listed values | `'enum(ethereum,polygon,arbitrum)'` |
 
-The `array()` and `object()` primitives are not supported for resource parameters — SQL parameter binding accepts only scalar values.
+The `array()` primitive (with or without an element type, e.g. `array(number())`) and the `object()` primitive are not supported for resource parameters — SQL parameter binding accepts only scalar values.
 
 ---
 

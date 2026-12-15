@@ -7,7 +7,7 @@ spec_file: "13-geo-conventions.md"
 order: 13
 section: "best-practice"
 normative: true
-generated_at: "2026-12-14T18:06:18.692Z"
+generated_at: "2026-12-15T00:42:21.503Z"
 generated_from: "best-practice/0.1.0/draft/spec/13-geo-conventions.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: best-practice/0.1.0/draft/spec/13-geo-conventions.md."

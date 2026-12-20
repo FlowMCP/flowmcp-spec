@@ -13,7 +13,8 @@
             "path": "spec/specification/4.3.0/skills/flowmcp-usage/SKILL.md",
             "primary": "specification/26-agent-cli-usage",
             "all": [
-                "specification/26-agent-cli-usage"
+                "specification/26-agent-cli-usage",
+                "specification/27-workflow"
             ],
             "visibility": "internal"
         },

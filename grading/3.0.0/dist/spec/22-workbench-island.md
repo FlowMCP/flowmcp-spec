@@ -7,7 +7,7 @@ spec_file: "22-workbench-island.md"
 order: 22
 section: "grading"
 normative: true
-generated_at: "2026-12-15T00:42:21.503Z"
+generated_at: "2026-12-20T14:50:52.805Z"
 generated_from: "grading/3.0.0/draft/spec/22-workbench-island.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: grading/3.0.0/draft/spec/22-workbench-island.md."

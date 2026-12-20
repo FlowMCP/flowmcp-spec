@@ -47,7 +47,8 @@
                 "15-catalog",
                 "16-id-schema",
                 "19-mcp-integration",
-                "26-agent-cli-usage"
+                "26-agent-cli-usage",
+                "27-workflow"
             ]
         },
         {

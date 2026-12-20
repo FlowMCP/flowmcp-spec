@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **`27-workflow.md` (Experimental)** — workflow files, runs and wake lines, benchmark verification against the agent session, the `oauth2` login template and the encrypted token store. The schema format is unchanged; a schema still names only the key in `requiredServerParams`.
+
+### Changed
+
+- **`13-resources.md`** — where resource databases live, and that a database is never created or replaced silently.
+
 ## v4.3.0 — 2026-06-02 (two-track lifecycle)
 
 The Schemas-Spec delegates grading to the now-`gradingSpec/3.0.0` standard (a **BREAKING** grading release) and decouples the development lifecycle from the grading-monitoring track. The schema *format* is unchanged; the substance of the `4.3.0` bump is the lifecycle split and the alignment to Grading-Spec 3.0.0.

@@ -7,7 +7,7 @@ spec_file: "24-philosophy.md"
 order: 24
 section: "specification"
 normative: false
-generated_at: "2026-12-15T00:42:21.503Z"
+generated_at: "2026-12-20T14:50:52.805Z"
 generated_from: "specification/4.3.0/draft/spec/24-philosophy.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: specification/4.3.0/draft/spec/24-philosophy.md."

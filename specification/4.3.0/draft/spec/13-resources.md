@@ -23,7 +23,7 @@ flowchart LR
     C -->|sqlite| D{"mode?"}
     C -->|markdown| E[Markdown File]
     D -->|in-memory| F["better-sqlite3\nreadonly: true"]
-    D -->|file-based| G["better-sqlite3\nWAL mode"]
+    D -->|file-based| G["better-sqlite3\nfileMustExist"]
     F --> H[Query Results]
     G --> H
     E --> I[Text Content]
@@ -67,7 +67,7 @@ flowchart TD
 | Source | Mode | Description |
 |--------|------|-------------|
 | `sqlite` | `in-memory` | DB opened with `readonly: true`. SELECT only. File remains unchanged. |
-| `sqlite` | `file-based` | DB opened with WAL mode. All SQL statements. Changes persistent on disk. |
+| `sqlite` | `file-based` | Existing DB opened for writing (never created). All SQL statements. Changes persistent on disk. |
 | `markdown` | — | Markdown file loaded as string. Parameter-based access (section, lines, search). |
 | `http` | — | Remote file fetched via HTTPS and cached locally. Same SQLite query interface as `sqlite` source. |
 
@@ -169,7 +169,7 @@ resources: {
 
 ### Mode: `file-based`
 
-The database is opened with `better-sqlite3` using WAL mode. All SQL statements are allowed. Changes are persistent on disk. Only `origin: 'project'` is allowed.
+The existing database is opened with `better-sqlite3` and `fileMustExist: true`. All SQL statements are allowed. Changes are persistent on disk. Only `origin: 'project'` is allowed.
 
 ```javascript
 resources: {
@@ -236,7 +236,7 @@ resources: {
 
 | Aspect | Value |
 |--------|-------|
-| **Runtime** | `better-sqlite3` with WAL mode |
+| **Runtime** | `better-sqlite3` with `fileMustExist: true` |
 | **Allowed statements** | All — SELECT, INSERT, UPDATE, DELETE, CREATE TABLE, DROP |
 | **File changes** | Yes — persistent on disk |
 | **Only allowed origin** | `project` |
@@ -244,33 +244,33 @@ resources: {
 | **getSchema** | **OPTIONAL** — define only if CLI MUST bootstrap DB via CREATE TABLE |
 | **runSql** | Auto-injected by runtime (all statements) |
 | **describeTables** | Auto-injected by runtime (AI-friendly schema discovery) |
-| **DB does not exist** | CLI creates DB based on getSchema if defined, otherwise reports missing-DB warning |
-| **Backup** | Automatic `.bak` copy before first write per session |
-| **Concurrent writes** | Supported via WAL mode |
+| **DB does not exist** | Query fails with `RES033`; `flowmcp resource create` creates it from getSchema where no file exists |
+| **Backup** | Exclusive copy `{name}.backup-{NNN}-{UTC time}` before first write per session (`RES047` on failure) |
+| **Concurrent writes** | Not part of the contract; the runtime sets no journal mode |
 
 ### Mode Comparison
 
 | Aspect | `in-memory` | `file-based` |
 |--------|------------|-------------|
-| Runtime flag | `readonly: true` | WAL mode |
+| Runtime flag | `readonly: true` | `fileMustExist: true` |
 | SELECT | Yes | Yes |
 | INSERT/UPDATE/DELETE | No | **Yes** |
 | CREATE/DROP TABLE | No | **Yes** |
 | Changes persistent | No | **Yes** |
 | Allowed origins | `global`, `project` | Only `project` |
-| DB MUST exist | Yes (warning if missing) | No (CLI creates via getSchema) |
+| DB MUST exist | Yes (warning if missing) | Yes (`flowmcp resource create` creates it beforehand) |
 | getSchema | OPTIONAL (rarely needed) | OPTIONAL (only for CLI DB bootstrap) |
 | runSql | Auto-injected (SELECT only) | Auto-injected (all statements) |
 | describeTables | Auto-injected (structured discovery) | Auto-injected (structured discovery) |
-| Backup | Not needed | `.bak` before first write |
-| Concurrent access | Yes (readonly) | Yes (WAL mode) |
+| Backup | Not needed | `{name}.backup-{NNN}-{UTC time}` before first write |
+| Concurrent access | Yes (readonly) | Not part of the contract |
 
 ### Why Only Two Modes
 
 Only two modes exist. Either completely readonly (safe) or completely on disk (free). Clear separation:
 
 - **In-memory** = `better-sqlite3` with `readonly: true` — no write operations possible at all
-- **File-based** = `better-sqlite3` with WAL mode — full access, but only on project level
+- **File-based** = `better-sqlite3` on an existing file — full access, but only on project level
 
 Intermediate modes (append-only, insert-but-no-delete) are intentionally omitted:
 
@@ -485,6 +485,18 @@ flowchart TD
 | `inline` | `{schema-dir}/resources/{name}` | Schema author | Ships with the schema. Committed to repo. |
 | `project` | `.{base}/resources/{name}` | User or CLI | Project-local. Not committed. |
 | `global` | `~/.{base}/resources/{name}` | User (download) | System-level. Shared across projects. |
+
+### Resource Places from the Host
+
+The runtime MUST NOT read the home folder or the working folder on its own. The host (the CLI, a server) names both once, as absolute paths, before the first resource query: `ResourceDatabaseManager.setPlaces( { home, cwd } )`. `~/` and `global` resolve against `home`, a relative path and `project` resolve against `cwd`. An absolute path needs no places. Without places, a resource that needs them fails with `RES046`; the runtime never guesses a folder. (added in v4.3.0)
+
+### File Safety
+
+The runtime MUST NOT create a database file and MUST NOT replace one. (added in v4.3.0)
+
+- A missing database fails with `RES033`; it is never created as a side effect of a query. Databases are created by the host or the user (for example `flowmcp resource create`, which only writes where no file exists).
+- Before the first write per session to a `file-based` database, the runtime copies it to a free name `{name}.backup-{NNN}-{UTC time}` (exclusive copy; an existing file is never overwritten). When the copy fails, nothing is written (`RES047`).
+- The runtime sets no journal mode. A host MAY choose one; it is not part of the contract.
 
 ### Base Folder
 
@@ -851,8 +863,8 @@ No block patterns needed. `better-sqlite3` with `readonly: true` prevents all wr
 | Only project-level | No access to global or inline DBs |
 | All statements allowed | User has consciously chosen file-based |
 | CLI asks on creation | User MUST confirm |
-| Backup before first write | `.bak` copy as safety net |
-| WAL mode | Concurrent access safely possible |
+| Backup before first write | Numbered, stamped copy as safety net; never overwritten |
+| No creation, no replacement | A missing file fails (`RES033`); no file is replaced |
 | Changes persistent | Intended — that is the purpose |
 
 No block patterns. Schema authors who choose `file-based` want to write. Restrictions would only suggest safety that cannot be guaranteed.
@@ -867,7 +879,7 @@ flowchart LR
     end
 
     subgraph "file-based"
-        D["better-sqlite3\nWAL mode"] --> E[All statements]
+        D["better-sqlite3\nexisting file"] --> E[All statements]
         E --> F[Changes persistent]
     end
 
@@ -904,28 +916,31 @@ flowchart TD
 
 | Rule | Value |
 |------|-------|
-| CLI creates DB | Only when `source: 'sqlite'` + `mode: 'file-based'` + DB missing |
+| CLI creates DB | Only when `source: 'sqlite'` + `mode: 'file-based'` + no file at the path; written once, exclusively — an existing file is never replaced |
 | User confirmation | **Required** — CLI always asks |
 | Path | Always `project`: `.{base}/resources/{name}` |
 | getSchema | OPTIONAL for file-based — required only when CLI MUST bootstrap the DB on first run (derives CREATE TABLE) |
-| Backup | `.bak` copy before first write (for existing DB) |
+| Backup | Numbered, stamped copy before first write (for existing DB) |
+| Runtime | Never creates a database; a missing file fails with `RES033` |
 
 ### Backup Strategy
 
-Before the first write operation per session, the runtime automatically creates a `.bak` copy:
+Before the first write operation per session, the runtime copies the database to a free name:
 
 ```
-.flowmcp/resources/pagespeed-results.db      <- active DB
-.flowmcp/resources/pagespeed-results.db.bak  <- backup before first write
+.flowmcp/resources/pagespeed-results.db                                  <- active DB
+.flowmcp/resources/pagespeed-results.db.backup-001-2026-12-20T08-15-00Z  <- first backup
+.flowmcp/resources/pagespeed-results.db.backup-002-2026-12-21T09-02-11Z  <- next session
 ```
 
 | Aspect | Value |
 |--------|-------|
 | **When** | Before the first write statement per session |
-| **Where** | Same directory, `.bak` extension |
-| **Overwrite** | Yes — always the latest backup |
-| **Deletable** | Yes — `.bak` file can be deleted anytime |
-| **Recovery** | Rename `.bak` to `.db` |
+| **Where** | Same directory, `{name}.backup-{NNN}-{UTC time}` |
+| **Overwrite** | Never — the copy is exclusive; the number is the next free one |
+| **Failure** | Nothing is written (`RES047`) |
+| **Clean-up** | By the user; the runtime removes no backup |
+| **Recovery** | Copy a backup to a free name and point the resource at it |
 
 ---
 
@@ -938,17 +953,16 @@ Before the first write operation per session, the runtime automatically creates 
 | Aspect | sql.js (v3.0.0) | better-sqlite3 (v3.1.0) |
 |--------|-----------------|------------------------|
 | **In-memory** | `readFileSync` -> Buffer -> `new SQL.Database(buffer)` | `new Database(path, { readonly: true })` |
-| **File-based** | Not possible (RAM only) | `new Database(path)` + `pragma journal_mode = WAL` |
+| **File-based** | Not possible (RAM only) | `new Database(path, { fileMustExist: true })` |
 | **Readonly** | No native support | `readonly: true` flag |
-| **WAL mode** | Not supported | Natively supported |
-| **Concurrent access** | No | Yes (with WAL mode) |
+| **Journal mode** | Not supported | Available to the host; the runtime sets none |
 | **Performance** | Slower (WebAssembly) | Faster (native C binding) |
 | **Installation** | Pure JS (no build needed) | Requires native build (node-gyp) |
 
 ### Why One Runtime
 
 - **No feature split** — no "this only works in this mode because different library" problems
-- **WAL mode** — concurrent writes only possible with `better-sqlite3`
+- **Missing files stay missing** — `fileMustExist: true` refuses to create a database
 - **Real readonly** — `readonly: true` at DB level instead of pattern matching on SQL strings
 - **Performance** — native C binding instead of WebAssembly
 
@@ -956,7 +970,7 @@ Before the first write operation per session, the runtime automatically creates 
 
 `better-sqlite3` requires `node-gyp` (C compiler). This is a trade-off:
 
-- **Pro:** Performance, WAL, real readonly, one runtime for everything
+- **Pro:** Performance, real readonly, one runtime for everything
 - **Contra:** Native build needed, can cause issues on some systems
 
 Decision: The advantages outweigh the disadvantages. `node-gyp` is standard in Node.js projects. `better-sqlite3` is a core dependency (not optional).
@@ -969,9 +983,8 @@ import Database from 'better-sqlite3'
 const db = new Database( path, { readonly: true } )
 const rows = db.prepare( 'SELECT * FROM rankings WHERE domain = ?' ).all( 'google.com' )
 
-// file-based
-const db = new Database( path )
-db.pragma( 'journal_mode = WAL' )
+// file-based — the file must exist; a backup is taken before the first write
+const db = new Database( path, { fileMustExist: true } )
 db.prepare( 'INSERT INTO results (domain, score) VALUES (?, ?)' ).run( 'google.com', 95 )
 ```
 
@@ -1175,9 +1188,8 @@ flowchart TD
     B -->|markdown| D[Read file as string]
     C -->|in-memory| E["Open DB with readonly: true"]
     C -->|file-based| F{"DB exists?"}
-    F -->|Yes| G["Open DB with WAL mode"]
-    F -->|No| H["CLI creates DB via getSchema"]
-    H --> G
+    F -->|Yes| G["Open existing DB"]
+    F -->|No| H["RES033, nothing created"]
     E --> I[Receive query request]
     G --> I
     I --> J{"DYNAMIC_SQL?"}
@@ -1354,7 +1366,7 @@ Resource validation codes are shared with [09-validation-rules.md](./09-validati
 | RES030 | error | `source: 'sqlite-gtfs'` requires `mode: 'file-based'`. `in-memory` is not allowed. |
 | RES031 | error | `source: 'sqlite-gtfs'` requires the `addon` field (add-on name). |
 | RES032 | error | Database at `path` does not contain `meta.qualitySeal === 'sqlite-gtfs'`. Schema rejected. |
-| RES033 | error | Database at `path` cannot be opened (file missing or corrupt). |
+| RES033 | error | Database at `path` cannot be opened (file missing or corrupt). The runtime never creates a missing database. |
 | RES034 | warning | Database `meta.specRevision` is outside the expected range. |
 | RES035 | error | Path variable in `path` (e.g. `${FLOWMCP_RESOURCES}`) cannot be resolved (environment variable not set AND no default available). |
 | RES036 | error | `source: 'http'` requires a `path` field (local cache file). Enforced by core (`ResourceDatabaseManager`). (added in v4.3.0) |
@@ -1367,6 +1379,8 @@ Resource validation codes are shared with [09-validation-rules.md](./09-validati
 | RES043 | error | `mode: 'url'` is only valid for `source: 'geo-geojson'` or `'geo-csv'`. `sqlite-gtfs` does not support URL mode. (added in v4.3.0) |
 | RES044 | error | `mode: 'url'` requires `url` (HTTPS) and `addon`. The URL MUST use HTTPS. `mode` MUST be explicit (no default). (added in v4.3.0) |
 | RES045 | error | `source: 'geo-csv'` with `mode: 'url'` requires a `parseConfig` object. No silent default. (added in v4.3.0) |
+| RES046 | error | The resource needs places from the host (`~/`, relative path, `project` or `global`), but the host named none, or named a home or working folder that is not absolute. (added in v4.3.0) |
+| RES047 | error | The backup before the first write to a `file-based` database failed; nothing was written. (added in v4.3.0) |
 
 ---
 

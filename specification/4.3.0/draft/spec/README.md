@@ -45,8 +45,9 @@ After these five files, the remaining documents fill in details — read them as
 | 24 | [`24-philosophy.md`](./24-philosophy.md) | Design philosophy and interaction model | nein (prosaisch) |
 | 25 | [`25-bridge.md`](./25-bridge.md) | Chapter-to-skill implementation map | nein (prosaisch) |
 | 26 | [`26-agent-cli-usage.md`](./26-agent-cli-usage.md) | Normative agent CLI usage contract (search/list→call, private call, wire names) | ja, hoch |
+| 27 | [`27-workflow.md`](./27-workflow.md) | Workflow files, runs, benchmark verification, login and token store | nein (experimentell) |
 
-**Total:** 27 specification documents (00..26). 22 normative, 5 prosaisch.
+**Total:** 28 specification documents (00..27). 22 normative, 5 prosaisch, 1 experimentell.
 
 ## Source vs Derived
 

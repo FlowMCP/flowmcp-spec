@@ -1,7 +1,7 @@
 {
     "version": "4.3.0",
-    "sha": "914f7c9",
-    "generated_at": "2026-12-15T00:42:23.513Z",
+    "sha": "880151d",
+    "generated_at": "2026-12-20T14:50:53.249Z",
     "generator": "scripts/generate-manifest.mjs",
     "families": [
         {
@@ -291,6 +291,16 @@
                     "title": "Agent CLI Usage Contract",
                     "description": "This chapter is the normative contract for how an AI client or an agent uses the FlowMCP CLI to discover and invoke tools. Where [24-philosophy.md](./24-philosophy.md) explains *why* the interaction...",
                     "order": 26,
+                    "section": "specification",
+                    "normative": true,
+                    "sidebar_group": "specification"
+                },
+                {
+                    "filename": "27-workflow.md",
+                    "slug": "workflow",
+                    "title": "Workflow and Login (Experimental)",
+                    "description": "This chapter describes two experimental parts of the FlowMCP CLI: **workflows**, files of steps that run as their own process next to an agent, and **logins**, a special workflow that signs in at a...",
+                    "order": 27,
                     "section": "specification",
                     "normative": true,
                     "sidebar_group": "specification"
@@ -691,14 +701,14 @@
         }
     ],
     "stats": {
-        "total_files": 62,
+        "total_files": 63,
         "family_count": 3,
         "per_family": {
-            "specification": 27,
+            "specification": 28,
             "grading": 28,
             "best-practice": 7
         },
-        "normative_files": 53,
+        "normative_files": 54,
         "informative_files": 9
     },
     "meta": {

@@ -1,7 +1,7 @@
 {
     "note": "Inverted skill->spec projection (read-only): one entry per non-bridge spec page, listing its public implementer skills with role. Generated from skill-spec-map.json. Two internal fields are NEVER published here: the gaps roll-up and the per-record provenance hash.",
     "generator": "scripts/generate-bridge.mjs",
-    "mapHash": "c16662dea81e",
+    "mapHash": "35a76fb935ce",
     "pages": [
         {
             "family": "specification",
@@ -578,6 +578,29 @@
             "clusters": [],
             "requirementCount": 0,
             "internalCount": 2
+        },
+        {
+            "family": "specification",
+            "id": "specification/27-workflow",
+            "stem": "27-workflow",
+            "sopAnchor": "00-overview",
+            "publicEntries": [],
+            "publicEntriesInferred": true,
+            "detailPages": [
+                "00-overview",
+                "05-security",
+                "07-tasks",
+                "16-id-schema",
+                "26-agent-cli-usage"
+            ],
+            "implementers": [],
+            "grader": null,
+            "outOfScope": [
+                "flowmcp-usage"
+            ],
+            "clusters": [],
+            "requirementCount": 0,
+            "internalCount": 1
         },
         {
             "family": "grading",

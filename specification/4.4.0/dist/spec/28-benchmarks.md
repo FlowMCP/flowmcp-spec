@@ -7,7 +7,7 @@ spec_file: "28-benchmarks.md"
 order: 28
 section: "specification"
 normative: true
-generated_at: "2026-12-22T03:45:10.747Z"
+generated_at: "2026-12-22T05:56:44.066Z"
 generated_from: "specification/4.4.0/draft/spec/28-benchmarks.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: specification/4.4.0/draft/spec/28-benchmarks.md."
@@ -243,11 +243,12 @@ The last step of the run returns the raw output, checked against `expectation`:
 |---|---|
 | `runId`, `session` | The run and the id of the agent session that started it. |
 | `valid` | Every check of the [session verification](#session-verification) passed at the end. |
+| `checks` | Every check of the session verification with its result at the end: `step`, `callId`, `check`, `passed` and `detail`; the check over the whole run has `step` and `callId` set to `null`. A report shows them one by one, so a reader sees what `valid` rests on. |
 | `startedAt`, `finishedAt`, `seconds`, `verifiedAt` | When the run started and ended, its length, and when the end check ran. |
 | `costUsd` | The price charged by tool calls that report one (for example Jev through OpenRouter), or `null`. |
 | `steps` | Every step with `id`, `kind`, `status`, `startedAt`, `finishedAt` and `seconds`. |
 | `tasks` | Every subagent task with `callId`, `step`, `status`, `openedAt` (the action was given out) and `submittedAt` (the answer was read). |
-| `agents` | The tokens of the subagents from their session files: `agents` (count), `inputTokens`, `outputTokens`, `cacheReadTokens`, `cacheWriteTokens`, `models`; per step in `steps`, per task in `tasks` with `turns`, `startContext` (the context of the first request: what the agent loaded at start) and `endContext`. `null` when the session files cannot be read. |
+| `agents` | The tokens of the subagents from their session files: `agents` (count), `inputTokens`, `outputTokens`, `cacheReadTokens`, `cacheWriteTokens`, `models`; per step in `steps`, per task in `tasks` with `agentId` (the id of the subagent, taken from the name of its session file), `turns`, `startContext` (the context of the first request: what the agent loaded at start) and `endContext`. `null` when the session files cannot be read. |
 | `commands` | The commands of the main session during the run: `before` (how many came before the run), `contextAtStart`, `during` and `shown`, a list of `number`, `at`, `tool` and `context`. The text of a command is never stored. `null` when the session file cannot be read. |
 
 A price per token is not part of `run`; a report that estimates the cost of the agents keeps its own price table with its date.
@@ -291,7 +292,7 @@ A benchmark is bound to the agent session that starts it: `--session "$CLAUDE_CO
 
 Every prompt starts with `Benchmark task: <name>-<runId>-<callId>`, which makes each call findable and keeps runs apart.
 
-The checks run once when the answer is submitted, as an early hint, and again at the end of the run against the final session files; the result at the end decides. A harness may write the record of parallel subagent calls only after they return, so a check at submit time can report a call as missing that the end check finds. Each call is counted once by its tool-call id.
+The checks run once when the answer is submitted, as an early hint, and again at the end of the run against the final session files; the result at the end decides. At the end the CLI reads the session files once and takes the checks, the tokens and the commands from that one read. A harness may write the record of parallel subagent calls only after they return, so a check at submit time can report a call as missing that the end check finds. Each call is counted once by its tool-call id.
 
 An `evaluate` step adds own judgements; it gets the session file of each subagent through the placeholder of its `reads`. The run is `valid` only when every check passed at the end. `resume --force` continues in another session, and the run then stays without a valid verification.
 

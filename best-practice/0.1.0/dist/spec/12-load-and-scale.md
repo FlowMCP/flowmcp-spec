@@ -7,7 +7,7 @@ spec_file: "12-load-and-scale.md"
 order: 12
 section: "best-practice"
 normative: true
-generated_at: "2026-12-22T03:45:10.747Z"
+generated_at: "2026-12-22T05:56:44.066Z"
 generated_from: "best-practice/0.1.0/draft/spec/12-load-and-scale.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: best-practice/0.1.0/draft/spec/12-load-and-scale.md."

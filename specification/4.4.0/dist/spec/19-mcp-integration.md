@@ -7,7 +7,7 @@ spec_file: "19-mcp-integration.md"
 order: 19
 section: "specification"
 normative: true
-generated_at: "2026-12-22T03:45:10.747Z"
+generated_at: "2026-12-22T05:56:44.066Z"
 generated_from: "specification/4.4.0/draft/spec/19-mcp-integration.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: specification/4.4.0/draft/spec/19-mcp-integration.md."

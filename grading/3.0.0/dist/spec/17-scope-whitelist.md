@@ -7,7 +7,7 @@ spec_file: "17-scope-whitelist.md"
 order: 17
 section: "grading"
 normative: true
-generated_at: "2026-12-22T03:45:10.747Z"
+generated_at: "2026-12-22T05:56:44.066Z"
 generated_from: "grading/3.0.0/draft/spec/17-scope-whitelist.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: grading/3.0.0/draft/spec/17-scope-whitelist.md."

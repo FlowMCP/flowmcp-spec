@@ -7,7 +7,7 @@ spec_file: "15-catalog.md"
 order: 15
 section: "specification"
 normative: true
-generated_at: "2026-12-22T03:45:10.747Z"
+generated_at: "2026-12-22T05:56:44.066Z"
 generated_from: "specification/4.4.0/draft/spec/15-catalog.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: specification/4.4.0/draft/spec/15-catalog.md."

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed (experimental chapters)
+
+- **`28-benchmarks.md`** — `run.checks` lists every check of the session verification with its result, and `run.agents.tasks[].agentId` names each subagent by the id of its session file; at the end of a run the CLI reads the session files once and takes checks, tokens and commands from that one read.
+
 ## v4.4.0 — 2026-12-22 (codes, workflows, benchmarks)
 
 The schema format is unchanged. 4.4.0 adds one code form for every answer and a new group **Workflows** with three experimental chapters: workflows, benchmarks and logins run on one engine in the CLI.

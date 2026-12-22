@@ -1,7 +1,7 @@
 {
     "version": "4.4.0",
-    "sha": "3496328",
-    "generated_at": "2026-12-22T03:45:13.358Z",
+    "sha": "3ed9cd0",
+    "generated_at": "2026-12-22T05:56:47.749Z",
     "generator": "scripts/generate-manifest.mjs",
     "families": [
         {

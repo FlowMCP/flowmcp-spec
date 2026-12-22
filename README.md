@@ -37,6 +37,12 @@ flowchart TD
 
 **Root** holds shared lists, helpers, and the catalog manifest. **Providers** wrap APIs with deterministic tools, resources, prompts, and selections. **Agents** compose tools from multiple providers for specific tasks.
 
+## What's New in v4.4.0
+
+- **Codes** (`30-codes.md`): every code carries its origin and kind in its name, for example `FMC:R-CLI:CAL-E010`; every answer is `{ status, codes, result }`.
+- **Workflows group** (`27`–`29`, experimental): workflows, benchmarks and logins run on one engine.
+- **Benchmarks** (`28-benchmarks.md`): a benchmark folder next to `providers/` measures a subject with deterministic metrics, System 1 (a calibrated classifier) and System 2 (subagents with a questionnaire); every run is verified against the agent session, and every measurement keeps its raw values, so it can be scored again under later versions.
+
 ## What's New in v4.0.0
 
 | Feature | Description |
@@ -99,42 +105,51 @@ export const schema = {
 
 | # | Document | Description |
 |---|----------|-------------|
-| 00 | [Overview](spec/v4.3.0/00-overview.md) | Vision, three-level architecture, LLM-First philosophy, terminology |
-| 01 | [Schema Format](spec/v4.3.0/01-schema-format.md) | `main` + five primitives, optional `meta` block, naming conventions |
-| 02 | [Parameters](spec/v4.3.0/02-parameters.md) | Position/z blocks, shared list interpolation, `{{type:name}}` syntax |
-| 03 | [Shared Lists](spec/v4.3.0/03-shared-lists.md) | Reusable value lists, dependencies, filtering, registry |
-| 04 | [Output Schema](spec/v4.3.0/04-output-schema.md) | Output definitions, MIME-Types, response envelope |
-| 05 | [Security](spec/v4.3.0/05-security.md) | Zero-import policy, library allowlist, static scan |
-| 06 | [Agents](spec/v4.3.0/06-agents.md) | Agent manifests, model binding, system prompts, tool cherry-picking |
-| 07 | [Tasks](spec/v4.3.0/07-tasks.md) | MCP Tasks async fields (reserved) |
-| 08 | [Migration](spec/v4.3.0/08-migration.md) | v1.2.0 → v2.0.0 → v3.0.0 → v4.0.0 migration guides |
-| 09 | [Validation Rules](spec/v4.3.0/09-validation-rules.md) | Complete validation checklist across all categories |
-| 10 | [Tests](spec/v4.3.0/10-tests.md) | Tool tests, resource tests, agent tests, response capture |
-| 11 | [Preload](spec/v4.3.0/11-preload.md) | Schema initialization with startup data |
-| 12 | [Prompt Architecture](spec/v4.3.0/12-prompt-architecture.md) | Provider-Prompts, Agent-Prompts, composable references |
-| 13 | [Resources](spec/v4.3.0/13-resources.md) | SQLite resources, queries, runSql/describeTables, parameter binding |
-| 14 | [Skills](spec/v4.3.0/14-skills.md) | Skill .mjs format, placeholders, versioning |
-| 15 | [Catalog](spec/v4.3.0/15-catalog.md) | Catalog manifest, registry.json, import flow |
-| 16 | [ID Schema](spec/v4.3.0/16-id-schema.md) | Unified `namespace/type/name` format |
-| 17 | [Selections](spec/v4.3.0/17-selections.md) | Cross-provider compositions with prefill |
-| 18 | [Prefill](spec/v4.3.0/18-prefill.md) | Schema-side parameter pre-population |
-| 19 | [MCP Integration](spec/v4.3.0/19-mcp-integration.md) | MCP server bindings, primitive mapping |
-| 20 | [Validation Strategy](spec/v4.3.0/20-validation-strategy.md) | Multi-layer validation: structure, lifecycle, grade |
-| 21 | [Schema Lifecycle](spec/v4.3.0/21-schema-lifecycle.md) | Stages, gates, hold/blocked states |
-| 22 | [Scoring Protocol](spec/v4.3.0/22-scoring-protocol.md) | GradeReporter scoring v1 — whenToUse + parameters dimensions |
+| 00 | [Overview](specification/4.4.0/draft/spec/00-overview.md) | Vision, three-level architecture, LLM-First philosophy, terminology |
+| 01 | [Schema Format](specification/4.4.0/draft/spec/01-schema-format.md) | `main` + five primitives, optional `meta` block, naming conventions |
+| 02 | [Parameters](specification/4.4.0/draft/spec/02-parameters.md) | Position/z blocks, shared list interpolation, `{{type:name}}` syntax |
+| 03 | [Shared Lists](specification/4.4.0/draft/spec/03-shared-lists.md) | Reusable value lists, dependencies, filtering, registry |
+| 04 | [Output Schema](specification/4.4.0/draft/spec/04-output-schema.md) | Output definitions, MIME-Types, response envelope |
+| 05 | [Security](specification/4.4.0/draft/spec/05-security.md) | Zero-import policy, library allowlist, static scan |
+| 06 | [Agents](specification/4.4.0/draft/spec/06-agents.md) | Agent manifests, model binding, system prompts, tool cherry-picking |
+| 07 | [Tasks](specification/4.4.0/draft/spec/07-tasks.md) | MCP Tasks async fields (reserved) |
+| 08 | [Migration](specification/4.4.0/draft/spec/08-migration.md) | v1.2.0 → v2.0.0 → v3.0.0 → v4.0.0 migration guides |
+| 09 | [Validation Rules](specification/4.4.0/draft/spec/09-validation-rules.md) | Complete validation checklist across all categories |
+| 10 | [Tests](specification/4.4.0/draft/spec/10-tests.md) | Tool tests, resource tests, agent tests, response capture |
+| 11 | [Preload](specification/4.4.0/draft/spec/11-preload.md) | Schema initialization with startup data |
+| 12 | [Prompt Architecture](specification/4.4.0/draft/spec/12-prompt-architecture.md) | Provider-Prompts, Agent-Prompts, composable references |
+| 13 | [Resources](specification/4.4.0/draft/spec/13-resources.md) | SQLite resources, queries, runSql/describeTables, parameter binding |
+| 14 | [Skills](specification/4.4.0/draft/spec/14-skills.md) | Skill .mjs format, placeholders, versioning |
+| 15 | [Catalog](specification/4.4.0/draft/spec/15-catalog.md) | Catalog manifest, registry.json, import flow |
+| 16 | [ID Schema](specification/4.4.0/draft/spec/16-id-schema.md) | Unified `namespace/type/name` format |
+| 17 | [Selections](specification/4.4.0/draft/spec/17-selections.md) | Cross-provider compositions with prefill |
+| 18 | [Prefill](specification/4.4.0/draft/spec/18-prefill.md) | Schema-side parameter pre-population |
+| 19 | [MCP Integration](specification/4.4.0/draft/spec/19-mcp-integration.md) | MCP server bindings, primitive mapping |
+| 20 | [Validation Strategy](specification/4.4.0/draft/spec/20-validation-strategy.md) | Multi-layer validation: structure, lifecycle, grade |
+| 21 | [Schema Lifecycle](specification/4.4.0/draft/spec/21-schema-lifecycle.md) | Stages, gates, hold/blocked states |
+| 22 | [Scoring Protocol](specification/4.4.0/draft/spec/22-scoring-protocol.md) | GradeReporter scoring v1 — whenToUse + parameters dimensions |
+| 23 | [License & Terms of Services](specification/4.4.0/draft/spec/23-license-and-tos.md) | License and terms of the services a schema calls |
+| 24 | [Philosophy](specification/4.4.0/draft/spec/24-philosophy.md) | Why the specification is built the way it is |
+| 25 | [Bridge](specification/4.4.0/draft/spec/25-bridge.md) | Links between chapters and the code that implements them |
+| 26 | [Agent CLI Usage](specification/4.4.0/draft/spec/26-agent-cli-usage.md) | How an agent uses the CLI |
+| 27 | [Workflows](specification/4.4.0/draft/spec/27-workflow.md) | Experimental: runs, steps, wake lines, run store |
+| 28 | [Benchmarks](specification/4.4.0/draft/spec/28-benchmarks.md) | Experimental: verified measurements, scores, series, reports |
+| 29 | [Login and Token Store](specification/4.4.0/draft/spec/29-login.md) | Experimental: sign-in templates and the encrypted token store |
+| 30 | [Codes](specification/4.4.0/draft/spec/30-codes.md) | Code form `ORIGIN:CLASS-KNNN`, kinds, answer `{ status, codes, result }` |
 
 ## Legacy Specifications
 
 Historic versions are preserved for backward-compatibility documentation:
 
-- [Spec v3.0.0](spec/v3.0.0/) — 17 documents (frozen)
-- [Spec v2.0.0](spec/v2.0.0/) — 13 documents (frozen)
+- Versions 4.0.0 to 4.3.0 under `specification/<version>/draft/spec/` (frozen)
+- [Spec 3.0.0](specification/3.0.0/draft/spec/) (frozen)
+- [Spec 2.0.0](specification/2.0.0/draft/spec/) (frozen)
 
 ## LLM-Consumable Specification
 
 The complete specification is available as a single concatenated file for LLM consumption:
 
-- **[spec/v4.0.0/llms.txt](https://raw.githubusercontent.com/FlowMCP/flowmcp-spec/refs/heads/main/spec/v4.0.0/llms.txt)** — All 23 spec documents in one file
+- **[specification/4.4.0/dist/generated/llms.txt](https://raw.githubusercontent.com/FlowMCP/flowmcp-spec/refs/heads/main/specification/4.4.0/dist/generated/llms.txt)** — every chapter of the specification in one file
 
 This file is auto-generated by a GitHub Action whenever spec files change.
 
@@ -160,9 +175,9 @@ This specification follows IETF conventions to ensure precision, durability, and
 
 ### Normative Language
 
-This specification uses RFC2119 / BCP14 / RFC8174 keywords. See [`spec/v4.0.0/00-overview.md`](./spec/v4.0.0/00-overview.md) section "Conformance Language" for the binding interpretation. Keywords are only normative in uppercase form (MUST, SHOULD, MAY, etc.).
+This specification uses RFC2119 / BCP14 / RFC8174 keywords. See [`specification/4.4.0/draft/spec/00-overview.md`](./specification/4.4.0/draft/spec/00-overview.md) section "Conformance Language" for the binding interpretation. Keywords are only normative in uppercase form (MUST, SHOULD, MAY, etc.).
 
-Some files are intentionally written in prose without normative keywords (e.g. `00-overview.md`, `08-migration.md`, `21-schema-lifecycle.md`) because they describe history, lifecycle, or conceptual background. The granularity table in [`spec/v4.0.0/README.md`](./spec/v4.0.0/README.md) documents which files carry normative weight.
+Some files are intentionally written in prose without normative keywords (e.g. `00-overview.md`, `08-migration.md`, `21-schema-lifecycle.md`) because they describe history, lifecycle, or conceptual background. The granularity table in [`specification/4.4.0/draft/spec/README.md`](./specification/4.4.0/draft/spec/README.md) documents which files carry normative weight.
 
 ### Hard Facts vs Soft Criteria
 
@@ -170,7 +185,7 @@ The repository contains two categories of content:
 
 | Category | Location | Purpose | Binding? |
 |----------|----------|---------|----------|
-| Hard Facts | `spec/v{X.Y.Z}/`, `CHANGELOG.md` | Normative specification, release history | yes |
+| Hard Facts | `<namespace>/<version>/draft/`, `CHANGELOG.md` | Normative specification, release history | yes |
 | Soft Criteria | `personas/`, `examples/`, `skills/` | Tone-of-voice, reference patterns, quality tooling | no |
 
 Hard Facts are binary — implementations conform or do not. Soft Criteria are gradient — they calibrate decisions but are not enforced.
@@ -181,8 +196,8 @@ This repository **is** the namespace-first spec container: each family lives dir
 
 Auto-generated files (flat layout — `dist/` is the atomic copy unit):
 
-- `specification/4.3.0/dist/generated/llms.txt` — concatenated spec bundle for LLM consumption
-- `specification/4.3.0/dist/generated/llms-schema-spec.txt` — alias of `llms.txt` for docs-site convention
+- `specification/4.4.0/dist/generated/llms.txt` — concatenated spec bundle for LLM consumption
+- `specification/4.4.0/dist/generated/llms-schema-spec.txt` — alias of `llms.txt` for docs-site convention
 - `best-practice/0.1.0/dist/generated/best-practices.txt` — concatenated best-practice bundle
 - `<namespace>/<version>/dist/spec/` — Astro-ready Markdown chapters with frontmatter
 - `<namespace>/<version>/dist/bridge/` — per-page bridge projection + rendered backlinks
@@ -234,8 +249,8 @@ Evaluator skills are domain-specific by design. A skill answers a precise questi
 When re-entering this repository after a break, read in this order:
 
 1. `README.md` (this file) — conventions, structure, where things live
-2. `spec/v4.0.0/00-overview.md` — vision, Conformance Block
-3. `spec/v4.0.0/09-validation-rules.md` — the binding rules registry
+2. `specification/4.4.0/draft/spec/00-overview.md` — vision, Conformance Block
+3. `specification/4.4.0/draft/spec/09-validation-rules.md` — the binding rules registry
 4. `personas/overview.md` — who we build for (Soft Criteria)
 5. `skills/spec-quality/README.md` — how quality is verified
 6. the `### Generation Authority` section above — what is autogenerated and how

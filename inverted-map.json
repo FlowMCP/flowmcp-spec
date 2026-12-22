@@ -1,7 +1,7 @@
 {
     "note": "Inverted skill->spec projection (read-only): one entry per non-bridge spec page, listing its public implementer skills with role. Generated from skill-spec-map.json. Two internal fields are NEVER published here: the gaps roll-up and the per-record provenance hash.",
     "generator": "scripts/generate-bridge.mjs",
-    "mapHash": "35a76fb935ce",
+    "mapHash": "7ffa99ab63b3",
     "pages": [
         {
             "family": "specification",
@@ -588,10 +588,82 @@
             "publicEntriesInferred": true,
             "detailPages": [
                 "00-overview",
-                "05-security",
                 "07-tasks",
                 "16-id-schema",
-                "26-agent-cli-usage"
+                "26-agent-cli-usage",
+                "28-benchmarks",
+                "29-login",
+                "30-codes"
+            ],
+            "implementers": [],
+            "grader": null,
+            "outOfScope": [
+                "flowmcp-usage"
+            ],
+            "clusters": [],
+            "requirementCount": 0,
+            "internalCount": 1
+        },
+        {
+            "family": "specification",
+            "id": "specification/28-benchmarks",
+            "stem": "28-benchmarks",
+            "sopAnchor": "00-overview",
+            "publicEntries": [],
+            "publicEntriesInferred": true,
+            "detailPages": [
+                "05-security",
+                "14-skills",
+                "16-id-schema",
+                "22-scoring-protocol",
+                "27-workflow",
+                "30-codes"
+            ],
+            "implementers": [],
+            "grader": null,
+            "outOfScope": [
+                "flowmcp-usage"
+            ],
+            "clusters": [],
+            "requirementCount": 0,
+            "internalCount": 1
+        },
+        {
+            "family": "specification",
+            "id": "specification/29-login",
+            "stem": "29-login",
+            "sopAnchor": "00-overview",
+            "publicEntries": [],
+            "publicEntriesInferred": true,
+            "detailPages": [
+                "01-schema-format",
+                "05-security",
+                "27-workflow",
+                "30-codes"
+            ],
+            "implementers": [],
+            "grader": null,
+            "outOfScope": [
+                "flowmcp-usage"
+            ],
+            "clusters": [],
+            "requirementCount": 0,
+            "internalCount": 1
+        },
+        {
+            "family": "specification",
+            "id": "specification/30-codes",
+            "stem": "30-codes",
+            "sopAnchor": "00-overview",
+            "publicEntries": [],
+            "publicEntriesInferred": true,
+            "detailPages": [
+                "00-overview",
+                "05-security",
+                "09-validation-rules",
+                "26-agent-cli-usage",
+                "27-workflow",
+                "28-benchmarks"
             ],
             "implementers": [],
             "grader": null,

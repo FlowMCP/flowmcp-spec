@@ -3,20 +3,21 @@
     "slug": "specification",
     "title": "FlowMCP Schemas Specification",
     "namespaceToken": "FMS",
-    "currentVersion": "4.3.0",
-    "version": "4.3.0",
-    "specDir": "specification/4.3.0/draft/spec",
+    "currentVersion": "4.4.0",
+    "version": "4.4.0",
+    "specDir": "specification/4.4.0/draft/spec",
     "prefix": "specification/",
     "sopAnchor": "00-overview",
     "docEntry": "/specification/overview/",
     "relatedRefs": [ "00-overview" ],
-    "historicalVersions": [ "2.0.0", "3.0.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0" ],
+    "historicalVersions": [ "2.0.0", "3.0.0", "4.0.0", "4.1.0", "4.2.0", "4.3.0", "4.4.0" ],
     "sidebarMeta": {
-        "order": [ "introduction", "primitives", "specification", "guides" ],
+        "order": [ "introduction", "primitives", "specification", "workflows", "guides" ],
         "labels": {
             "introduction": "Introduction",
             "primitives": "Primitives",
             "specification": "Specification",
+            "workflows": "Workflows",
             "guides": "Guides"
         }
     }

@@ -7,7 +7,7 @@ spec_file: "01-overview.md"
 order: 1
 section: "best-practice"
 normative: false
-generated_at: "2026-12-20T14:50:52.805Z"
+generated_at: "2026-12-22T03:45:10.747Z"
 generated_from: "best-practice/0.1.0/draft/spec/01-overview.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: best-practice/0.1.0/draft/spec/01-overview.md."

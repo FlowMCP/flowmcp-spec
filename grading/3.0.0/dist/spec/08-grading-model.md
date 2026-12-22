@@ -7,7 +7,7 @@ spec_file: "08-grading-model.md"
 order: 8
 section: "grading"
 normative: true
-generated_at: "2026-12-20T14:50:52.805Z"
+generated_at: "2026-12-22T03:45:10.747Z"
 generated_from: "grading/3.0.0/draft/spec/08-grading-model.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: grading/3.0.0/draft/spec/08-grading-model.md."

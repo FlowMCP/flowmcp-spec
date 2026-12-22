@@ -1,14 +1,24 @@
 # Changelog
 
-## Unreleased
+## v4.4.0 — 2026-12-22 (codes, workflows, benchmarks)
+
+The schema format is unchanged. 4.4.0 adds one code form for every answer and a new group **Workflows** with three experimental chapters: workflows, benchmarks and logins run on one engine in the CLI.
 
 ### Added
 
-- **`27-workflow.md` (Experimental)** — workflow files, runs and wake lines, benchmark verification against the agent session, the `oauth2` login template and the encrypted token store. The schema format is unchanged; a schema still names only the key in `requiredServerParams`.
+- **`30-codes.md`** — the code form `ORIGIN:CLASS-KNNN` (for example `FMC:R-CLI:CAL-E010`): origin, class, kind (`E` error, `W` warning, `I` info, `S` success) and number; one number per class whatever the kind; an inner error that does not stop a command becomes a warning with the inner code as `cause`. Every answer is `{ status, codes, result }`, and `status` is `false` exactly when an `E` code is present.
+- **`27-workflow.md` (Experimental)** — workflow files, step kinds, references (`{{input:}}`, `{{cache:}}`, `{{param:}}` per subagent call), input through standard input (`--input-stdin`), runs and wake lines, the run store in the grading folder, and the times and session data a verified run keeps.
+- **`28-benchmarks.md` (Experimental)** — benchmark folders in `benchmarks/<namespace>/<name>/` of a schema folder; metrics with measure rule and score rule, a continuous score from 1 to 5, goals with a minimum score ("releasable"); calibration and final measurements; System 1 (a calibrated classifier through a tool call) and System 2 (subagents answering one questionnaire); session verification; measurement folders with `output.json`, chart data and a report; `run` with steps, tasks, agent tokens and session commands; a score header per stored measurement, the same in every version; `rebuild` scores stored measurements again.
+- **`29-login.md` (Experimental)** — the `oauth2` login template and the encrypted token store. A schema still names only the key in `requiredServerParams`.
 
 ### Changed
 
 - **`13-resources.md`** — where resource databases live, and that a database is never created or replaced silently.
+- **`09-validation-rules.md`** — refers to the code form of `30-codes.md`.
+
+### Released
+
+- `specification/4.4.0/` with `draft/` and `dist/`; `specification/spec.json` and `data/refs.manual.json` point to 4.4.0; new sidebar group `workflows`. Tag `v4.4.0`.
 
 ## v4.3.0 — 2026-06-02 (two-track lifecycle)
 

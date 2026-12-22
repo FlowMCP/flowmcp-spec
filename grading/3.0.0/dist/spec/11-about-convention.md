@@ -7,7 +7,7 @@ spec_file: "11-about-convention.md"
 order: 11
 section: "grading"
 normative: true
-generated_at: "2026-12-20T14:50:52.805Z"
+generated_at: "2026-12-22T03:45:10.747Z"
 generated_from: "grading/3.0.0/draft/spec/11-about-convention.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: grading/3.0.0/draft/spec/11-about-convention.md."

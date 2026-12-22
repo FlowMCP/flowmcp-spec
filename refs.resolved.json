@@ -1,19 +1,19 @@
 {
     "schemaVersion": "refs/1.0.0",
     "generated": {
-        "at": "2026-12-20T14:50:52.662Z",
-        "fromCommit": "880151d",
+        "at": "2026-12-22T03:45:08.929Z",
+        "fromCommit": "3496328",
         "generator": "scripts/generate-refs.mjs",
-        "version": "4.3.0",
-        "sha": "880151d",
-        "generated_at": "2026-12-20T14:50:52.662Z"
+        "version": "4.4.0",
+        "sha": "3496328",
+        "generated_at": "2026-12-22T03:45:08.929Z"
     },
     "spec": {
-        "currentVersion": "4.3.0",
-        "recommendedRelease": "v4.3.0",
-        "specDir": "specification/4.3.0/draft/spec",
-        "specDirAbsoluteUrl": "https://github.com/FlowMCP/flowmcp-spec/tree/v4.3.0/specification/4.3.0/draft/spec",
-        "llmsTxtUrl": "https://raw.githubusercontent.com/FlowMCP/flowmcp-spec/main/specification/4.3.0/dist/generated/llms.txt",
+        "currentVersion": "4.4.0",
+        "recommendedRelease": "v4.4.0",
+        "specDir": "specification/4.4.0/draft/spec",
+        "specDirAbsoluteUrl": "https://github.com/FlowMCP/flowmcp-spec/tree/v4.4.0/specification/4.4.0/draft/spec",
+        "llmsTxtUrl": "https://raw.githubusercontent.com/FlowMCP/flowmcp-spec/main/specification/4.4.0/dist/generated/llms.txt",
         "miniSkillTemplate": "https://raw.githubusercontent.com/FlowMCP/flowmcp-spec/main/data/mini-skill.template.md"
     },
     "imports": {
@@ -56,7 +56,7 @@
         "indexUrl": "https://flowmcp.github.io/llms.txt",
         "docsUrl": "https://flowmcp.github.io/docs-llms.txt",
         "fullUrl": "https://flowmcp.github.io/llms-full.txt",
-        "specUrl": "https://raw.githubusercontent.com/FlowMCP/flowmcp-spec/main/specification/4.3.0/dist/generated/llms.txt"
+        "specUrl": "https://raw.githubusercontent.com/FlowMCP/flowmcp-spec/main/specification/4.4.0/dist/generated/llms.txt"
     },
     "robotsTxt": {
         "publishedLlmsFiles": [

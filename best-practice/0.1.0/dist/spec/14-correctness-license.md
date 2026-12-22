@@ -7,7 +7,7 @@ spec_file: "14-correctness-license.md"
 order: 14
 section: "best-practice"
 normative: true
-generated_at: "2026-12-20T14:50:52.805Z"
+generated_at: "2026-12-22T03:45:10.747Z"
 generated_from: "best-practice/0.1.0/draft/spec/14-correctness-license.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: best-practice/0.1.0/draft/spec/14-correctness-license.md."

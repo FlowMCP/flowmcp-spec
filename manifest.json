@@ -1,26 +1,28 @@
 {
-    "version": "4.3.0",
-    "sha": "880151d",
-    "generated_at": "2026-12-20T14:50:53.249Z",
+    "version": "4.4.0",
+    "sha": "3496328",
+    "generated_at": "2026-12-22T03:45:13.358Z",
     "generator": "scripts/generate-manifest.mjs",
     "families": [
         {
             "name": "specification",
             "title": "specification",
             "namespaceToken": "FMS",
-            "version": "4.3.0",
+            "version": "4.4.0",
             "docEntry": "/specification/overview/",
             "sidebar": {
                 "order": [
                     "introduction",
                     "primitives",
                     "specification",
+                    "workflows",
                     "guides"
                 ],
                 "labels": {
                     "introduction": "Introduction",
                     "primitives": "Primitives",
                     "specification": "Specification",
+                    "workflows": "Workflows",
                     "guides": "Guides"
                 }
             },
@@ -298,9 +300,39 @@
                 {
                     "filename": "27-workflow.md",
                     "slug": "workflow",
-                    "title": "Workflow and Login (Experimental)",
-                    "description": "This chapter describes two experimental parts of the FlowMCP CLI: **workflows**, files of steps that run as their own process next to an agent, and **logins**, a special workflow that signs in at a...",
+                    "title": "Workflows (Experimental)",
+                    "description": "The workflow is the engine of the FlowMCP CLI that runs a fixed sequence of steps as its own process next to an agent. It does as much as possible deterministically; where it needs the agent, it...",
                     "order": 27,
+                    "section": "specification",
+                    "normative": true,
+                    "sidebar_group": "workflows"
+                },
+                {
+                    "filename": "28-benchmarks.md",
+                    "slug": "benchmarks",
+                    "title": "Benchmarks (Experimental)",
+                    "description": "A benchmark is a structured way to reach a judgement with a verified method. It runs on the workflow engine ([27-workflow.md](./27-workflow.md)), measures a subject — for example one repository at...",
+                    "order": 28,
+                    "section": "specification",
+                    "normative": true,
+                    "sidebar_group": "workflows"
+                },
+                {
+                    "filename": "29-login.md",
+                    "slug": "login",
+                    "title": "Login and Token Store (Experimental)",
+                    "description": "A login signs in at a provider and keeps the token in an encrypted store. It runs on the workflow engine ([27-workflow.md](./27-workflow.md)) with fixed steps built from a template; the CLI config...",
+                    "order": 29,
+                    "section": "specification",
+                    "normative": true,
+                    "sidebar_group": "workflows"
+                },
+                {
+                    "filename": "30-codes.md",
+                    "slug": "codes",
+                    "title": "Codes",
+                    "description": "Every answer of a FlowMCP component carries codes: for failures, for warnings, for notes and for success. A code is the pivot of the whole application. Tests are attached to codes, the answer of the...",
+                    "order": 30,
                     "section": "specification",
                     "normative": true,
                     "sidebar_group": "specification"
@@ -701,14 +733,14 @@
         }
     ],
     "stats": {
-        "total_files": 63,
+        "total_files": 66,
         "family_count": 3,
         "per_family": {
-            "specification": 28,
+            "specification": 31,
             "grading": 28,
             "best-practice": 7
         },
-        "normative_files": 54,
+        "normative_files": 57,
         "informative_files": 9
     },
     "meta": {

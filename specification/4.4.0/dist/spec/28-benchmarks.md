@@ -7,7 +7,7 @@ spec_file: "28-benchmarks.md"
 order: 28
 section: "specification"
 normative: true
-generated_at: "2026-12-22T05:56:44.066Z"
+generated_at: "2026-12-22T06:01:40.193Z"
 generated_from: "specification/4.4.0/draft/spec/28-benchmarks.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: specification/4.4.0/draft/spec/28-benchmarks.md."
@@ -189,7 +189,7 @@ A metric below its threshold does not cap anything; it marks its chapter as "thr
 | Statement | Holds when |
 |---|---|
 | passed | No counting metric is below its threshold. |
-| releasable | Every goal reaches its minimum score. A goal below its minimum makes the measurement not releasable, however good the others are. A goal whose metrics are still pending makes the statement unknown. |
+| releasable | The measurement passed, and every goal reaches its minimum score. A goal also fails when most of its measured chapters missed their threshold, whatever its score. A failed goal makes the measurement not releasable, however good the others are. A goal whose metrics are still pending makes the statement unknown. |
 
 What is only embarrassing (a misspelling) costs points but does not exclude a release.
 

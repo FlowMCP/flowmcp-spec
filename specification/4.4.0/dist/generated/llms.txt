@@ -4,10 +4,10 @@
 > This file concatenates all 30 specification documents into a single file for LLM consumption.
 > Source: https://github.com/FlowMCP/flowmcp-spec
 > version: 4.4.0
-> sha: 3ed9cd0
-> generated_at: 2026-12-22T05:56:51.327Z
+> sha: dd43a9f
+> generated_at: 2026-12-22T06:01:45.157Z
 
-Source: specification@4.4.0:3ed9cd0
+Source: specification@4.4.0:dd43a9f
 
 ## Table of Contents
 
@@ -11851,7 +11851,7 @@ A metric below its threshold does not cap anything; it marks its chapter as "thr
 | Statement | Holds when |
 |---|---|
 | passed | No counting metric is below its threshold. |
-| releasable | Every goal reaches its minimum score. A goal below its minimum makes the measurement not releasable, however good the others are. A goal whose metrics are still pending makes the statement unknown. |
+| releasable | The measurement passed, and every goal reaches its minimum score. A goal also fails when most of its measured chapters missed their threshold, whatever its score. A failed goal makes the measurement not releasable, however good the others are. A goal whose metrics are still pending makes the statement unknown. |
 
 What is only embarrassing (a misspelling) costs points but does not exclude a release.
 

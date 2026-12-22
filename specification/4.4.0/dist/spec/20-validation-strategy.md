@@ -7,7 +7,7 @@ spec_file: "20-validation-strategy.md"
 order: 20
 section: "specification"
 normative: true
-generated_at: "2026-12-22T05:56:44.066Z"
+generated_at: "2026-12-22T06:01:40.193Z"
 generated_from: "specification/4.4.0/draft/spec/20-validation-strategy.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: specification/4.4.0/draft/spec/20-validation-strategy.md."

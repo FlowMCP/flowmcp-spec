@@ -7,7 +7,7 @@ spec_file: "25-harness-and-goal.md"
 order: 25
 section: "grading"
 normative: true
-generated_at: "2026-12-22T05:56:44.066Z"
+generated_at: "2026-12-22T06:01:40.193Z"
 generated_from: "grading/3.0.0/draft/spec/25-harness-and-goal.md"
 generator: "scripts/generate-docs-payload.mjs"
 edit_warning: "This file is auto-generated. Source: grading/3.0.0/draft/spec/25-harness-and-goal.md."

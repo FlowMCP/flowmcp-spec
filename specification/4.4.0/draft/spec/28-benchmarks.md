@@ -181,7 +181,7 @@ A metric below its threshold does not cap anything; it marks its chapter as "thr
 | Statement | Holds when |
 |---|---|
 | passed | No counting metric is below its threshold. |
-| releasable | Every goal reaches its minimum score. A goal below its minimum makes the measurement not releasable, however good the others are. A goal whose metrics are still pending makes the statement unknown. |
+| releasable | The measurement passed, and every goal reaches its minimum score. A goal also fails when most of its measured chapters missed their threshold, whatever its score. A failed goal makes the measurement not releasable, however good the others are. A goal whose metrics are still pending makes the statement unknown. |
 
 What is only embarrassing (a misspelling) costs points but does not exclude a release.
 
